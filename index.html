@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPM TOUR — турагентство штата RPM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* ===== Общее ===== */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:400 16px/1.5 Inter,system-ui,sans-serif;transition:background .3s}
+h1,h2,h3{margin:0 0 12px}
+a{color:inherit}
+header{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
+.right{display:flex;gap:8px;align-items:center}
+main{padding:72px 16px 40px;max-width:1000px;margin:0 auto}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 20px;font:600 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none;transition:transform .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:transparent;border:1px solid currentColor;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{border-radius:14px;padding:18px}
+input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid #8886;font:inherit;margin:4px 0 12px;background:inherit;color:inherit}
+.err{border-color:#e11d2e!important;box-shadow:0 0 0 2px #e11d2e55}
+.note{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:14px}
+.note.y{background:#facc1522;border:1px solid #facc15;color:#facc15}
+.note.g{background:#22c55e22;border:1px solid #22c55e;color:#22c55e}
+.note.r{background:#e11d2e22;border:1px solid #e11d2e;color:#ff5c6c}
+
+/* Переключатель VPN */
+.vpn,.cartbtn{border:1px solid #8888;border-radius:999px;padding:7px 12px;font:600 13px inherit;font-family:inherit;background:transparent;color:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tg{width:34px;height:18px;border-radius:9px;background:#8889;position:relative;transition:background .3s}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .3s}
+.vpn[aria-checked=true] .tg{background:#e11d2e}
+.vpn[aria-checked=true] .tg::after{transform:translateX(16px)}
+
+/* ===== Режим 1: светлый ===== */
+body.legal{background:#f3f9fb;color:#12303b}
+.legal header{background:#fffd;backdrop-filter:blur(8px);border-bottom:1px solid #0001}
+.legal #brand{font-weight:800;color:#b9672f}
+.hero{border-radius:20px;padding:56px 24px;color:#fff;background:linear-gradient(135deg,#06b6d4,#2563eb 60%,#1e3a8a);margin-bottom:28px;position:relative;overflow:hidden}
+.hero::after{content:"🌊 ⛰";position:absolute;right:16px;bottom:-6px;font-size:80px;opacity:.25}
+.hero h1{font-size:clamp(28px,6vw,46px);font-weight:800}
+.legal .btn{background:#b9672f;color:#fff}
+.hero .btn{background:#fff;color:#b9672f}
+.sec{margin:34px 0}
+.legal .card{background:#fff;box-shadow:0 6px 20px -12px #0006}
+.ic{font-size:30px}
+.dir .em{font-size:44px}
+.dir .pr{color:#b9672f;font-weight:800;font-size:20px;margin:6px 0 12px}
+.legal footer{text-align:center;color:#58707a;padding:30px 0 0}
+#reqForm{max-width:460px}
+
+/* ===== Режим 2: тёмный, терминал ===== */
+body.shop{background:#0a0a0a;color:#d4d4d4;font-family:"JetBrains Mono",monospace;font-size:14px}
+.shop header{background:#0a0a0af0;border-bottom:1px solid #e11d2e55}
+.shop #brand{color:#e11d2e}
+.shop .btn{background:#e11d2e;color:#fff}
+.shop h1{color:#e11d2e;font-size:22px}
+.cur{animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.grp h2{font-size:15px;color:#e11d2e;border-bottom:1px solid #e11d2e55;padding-bottom:6px;margin-top:26px;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #333}
+.row .nm{flex:1}
+.row .pr{color:#fff;font-weight:700;white-space:nowrap}
+.add{background:#1b1b1b;color:#e11d2e;border:1px solid #e11d2e;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+.add:active,.add:hover{background:#e11d2e;color:#fff}
+.cartbtn{color:#e11d2e;border-color:#e11d2e}
+
+/* Модальные окна */
+.modal{position:fixed;inset:0;background:#000b;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fi .25s}
+@keyframes fi{from{opacity:0}}
+.box{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#121212;color:#ddd;font:14px/1.5 "JetBrains Mono",monospace;padding:18px;border-radius:16px 16px 0 0;border:1px solid #e11d2e55}
+.box label{display:block;font-size:13px;color:#aaa}
+.box .btn{width:100%;background:#e11d2e;color:#fff}
+.box .btn.alt{background:transparent}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:16px}
+.x{background:none;border:0;color:#aaa;font-size:20px;cursor:pointer}
+.crow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #333}
+.crow .nm{flex:1}
+.crow button{background:#222;border:1px solid #444;color:#fff;border-radius:6px;width:28px;height:28px;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-size:17px;margin:14px 0}
+@media(min-width:640px){.modal{align-items:center}.box{border-radius:16px}}
+
+/* Оверлей переключения VPN */
+#overlay{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+#overlay.show{opacity:1}
+#term{color:#22c55e;font:14px/1.9 "JetBrains Mono",monospace;margin:0;padding:20px;max-width:100%;white-space:pre-wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Детали и анимации ===== */
+#fx,.scan{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#fx{opacity:.28}
+.scan{z-index:60;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 2px 3px);animation:fl 6s infinite}
+@keyframes fl{0%,94%,100%{opacity:.5}95%{opacity:.9}97%{opacity:.3}}
+body.legal #fx,body.legal .scan,body.legal .status{display:none}
+main{position:relative;z-index:2}header{z-index:20}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* Турагентство */
+.hero{background-size:220% 220%;animation:gs 14s ease infinite}
+@keyframes gs{50%{background-position:100% 100%}}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.45;animation:fy 9s ease-in-out infinite alternate}
+.b1{width:220px;height:220px;background:#67e8f9;top:-60px;left:-40px}
+.b2{width:260px;height:260px;background:#a78bfa;bottom:-100px;right:15%;animation-delay:-4s}
+@keyframes fy{to{transform:translate(40px,30px) scale(1.2)}}
+.plane{position:absolute;top:28px;left:-60px;font-size:34px;animation:fly 16s linear infinite;filter:drop-shadow(0 6px 6px #0003)}
+@keyframes fly{to{left:105%;top:90px}}
+.hero h1,.hero p,.hero .btn,.stats{position:relative;animation:up .9s both}
+.hero p{animation-delay:.15s}.hero .btn{animation-delay:.3s}.stats{animation-delay:.45s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px}
+.stats b{display:block;font-size:30px;font-weight:800}
+.stats span{font-size:13px;opacity:.85}
+.mq{overflow:hidden;white-space:nowrap;margin:0 -16px;padding:14px 0;background:#b9672f;color:#fff;font-weight:600}
+.mq div{display:inline-block;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.dir{position:relative;overflow:hidden;transition:transform .35s,box-shadow .35s}
+.dir::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#06b6d4,#6366f1)}
+.dir:nth-child(2)::before{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.dir:nth-child(3)::before{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.dir:nth-child(4)::before{background:linear-gradient(90deg,#22c55e,#06b6d4)}
+.dir:hover,.legal .card:hover{transform:translateY(-8px);box-shadow:0 22px 34px -16px #b9672f66}
+.dir .em{display:inline-block;transition:transform .5s}
+.dir:hover .em{transform:scale(1.25) rotate(-10deg)}
+.ic{display:inline-block;animation:fy 3s ease-in-out infinite alternate}
+.legal .btn:hover{box-shadow:0 10px 20px -8px #b9672f}
+/* Магазин */
+.status{font-size:12px;color:#22c55e;border:1px solid #22c55e44;padding:6px 10px;border-radius:6px;margin-bottom:14px;background:#22c55e0d}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px;animation:bk 1.2s infinite}
+@keyframes bk{50%{opacity:.2}}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.glitch::before{color:#0ff;animation:gl 3s infinite steps(1);clip-path:inset(0 0 55% 0)}
+.glitch::after{color:#f0f;animation:gl 3s infinite steps(1) reverse;clip-path:inset(55% 0 0 0)}
+@keyframes gl{0%,90%,100%{transform:none;opacity:0}92%{transform:translateX(-3px);opacity:.8}96%{transform:translateX(3px);opacity:.8}}
+.shop .row{animation:rin .5s both;transition:background .2s,padding .2s,box-shadow .2s}
+.grp .row:nth-child(n+3){animation-delay:.1s}.grp .row:nth-child(n+5){animation-delay:.2s}.grp .row:nth-child(n+7){animation-delay:.3s}.grp .row:nth-child(n+9){animation-delay:.4s}
+@keyframes rin{from{opacity:0;transform:translateX(-24px)}}
+.row:hover{background:#e11d2e14;padding-left:10px;box-shadow:inset 3px 0 #e11d2e}
+.grp{position:relative;padding-left:12px;border-left:2px solid #e11d2e33;margin-top:22px}
+.grp h2{margin-top:0}
+.grp::before{content:"";position:absolute;left:-2px;top:0;width:12px;height:12px;border:2px solid #e11d2e;border-right:0;border-bottom:0}
+.add{transition:all .2s}.add:hover{box-shadow:0 0 14px #e11d2e}
+.vpn[aria-checked=true]{border-color:#e11d2e;box-shadow:0 0 14px #e11d2e88;animation:pl 2s infinite}
+@keyframes pl{50%{box-shadow:0 0 4px #e11d2e44}}
+.bump{animation:bp .4s}
+@keyframes bp{40%{transform:scale(1.25)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#e11d2e;color:#fff;padding:10px 16px;border-radius:8px;font:13px "JetBrains Mono",monospace;opacity:0;z-index:70;pointer-events:none;max-width:90vw}
+#toast.on{animation:ts 2s}
+@keyframes ts{10%,80%{opacity:1;transform:translate(-50%,0)}}
+
+/* ===== Промо-ролик ===== */
+.reel{position:relative;height:320px;border-radius:20px;overflow:hidden;color:#fff;box-shadow:0 20px 40px -20px #0008;margin:14px 0}
+.scene{position:absolute;inset:0;overflow:hidden;animation:sc .8s both}
+@keyframes sc{from{opacity:0;transform:scale(1.08)}}
+.scene>span{position:absolute;animation:var(--a) var(--d) linear infinite}
+@keyframes fl{from{transform:translateX(-120px)}to{transform:translateX(120vw)}}
+@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
+@keyframes pu{50%{transform:scale(1.25)}}
+.reel .cap{position:absolute;left:20px;right:20px;bottom:46px;text-shadow:0 2px 12px #0008}
+.cap b{display:block;font-size:clamp(24px,5vw,40px);font-weight:800;line-height:1.1;animation:up .7s .2s both}
+.cap small{display:block;margin-top:6px;font-size:15px;animation:up .7s .4s both}
+.ctl{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:10px;align-items:center}
+.ctl button{background:#0006;color:#fff;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
+.bar{flex:1;height:4px;background:#fff4;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;animation:pg 3.5s linear forwards}
+@keyframes pg{to{width:100%}}
+.reel.pz .bar i,.reel.pz .scene>span{animation-play-state:paused}
+.reel.red{border:1px solid #e11d2e;box-shadow:0 0 24px #e11d2e44;font-family:"JetBrains Mono",monospace}
+.red .cap b{color:#ff3b4e;text-transform:uppercase}
+.red .bar i{background:#e11d2e}
+
+/* ===== v3: живое оформление турагентства ===== */
+body.legal{background:#faf6ee radial-gradient(#3a2e2412 1px,transparent 1px) 0 0/22px 22px;color:#3a2e24}
+.legal header{background:#faf6eeee;border-bottom:2px solid #3a2e24}
+.legal #brand,.legal h1,.legal h2,.legal h3,.stats b{font-family:"Playfair Display",Georgia,serif}
+.legal #brand{font-size:23px;color:#3a2e24}
+.legal .btn,.hero .btn{background:#b9672f;color:#fff;border-radius:4px;box-shadow:3px 3px 0 #3a2e24}
+.legal .btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #3a2e24}
+.hero{background:#3a2e24;border-radius:6px;animation:none;border:2px solid #3a2e24;box-shadow:6px 6px 0 #b9672f}
+.hero::after{content:"РЕЙС TP-012 · ПОСАДКА ОТКРЫТА";top:16px;right:18px;bottom:auto;font:12px "JetBrains Mono",monospace;letter-spacing:.15em;opacity:.6}
+.legal .card{background:#fffaf0;border:2px solid #3a2e24;border-radius:6px;box-shadow:4px 4px 0 #3a2e24}
+.legal .dir:nth-child(odd){transform:rotate(-.7deg)}.legal .dir:nth-child(even){transform:rotate(.6deg)}
+.legal .dir:hover,.legal .card:hover{transform:translate(-3px,-3px) rotate(0);box-shadow:8px 8px 0 #3a2e24}
+.dir::before{display:none}
+.stamp{width:62px;height:62px;border:3px double #b9672f;border-radius:50%;display:grid;place-items:center;color:#b9672f;font:800 18px "JetBrains Mono",monospace;transform:rotate(-14deg);margin-bottom:10px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.dir:hover .stamp{transform:rotate(0) scale(1.12)}
+.legal .dir .pr{color:#b9672f;font-family:"Playfair Display",serif}
+.ic{font:800 36px "Playfair Display",serif;color:#b9672f;animation:none}
+.mq{background:#b9672f;font:700 14px "JetBrains Mono",monospace;letter-spacing:.2em;border-block:2px solid #3a2e24}
+.legal footer{border-top:2px solid #3a2e24;margin-top:30px}
+.reel::after{content:"";position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(#0000,#000a);pointer-events:none;z-index:1}
+.cap,.ctl{z-index:2}
+.legal .reel{border:2px solid #3a2e24;box-shadow:6px 6px 0 #3a2e24;border-radius:6px}
+.reel svg{position:absolute;inset:0;width:100%;height:100%}
+.sun{animation:sup 4s ease-out both}@keyframes sup{from{transform:translateY(120px)}}
+.sun2{animation:sdn 4.2s ease-in both}@keyframes sdn{from{transform:translateY(-20px)}to{transform:translateY(46px)}}
+.cl{animation:dr 12s ease-in-out infinite alternate}@keyframes dr{to{transform:translateX(60px)}}
+.pl{animation:pf 4s linear both}@keyframes pf{from{transform:translate(-40px,140px) rotate(-6deg)}to{transform:translate(880px,60px) rotate(-6deg)}}
+.bird{transform-box:fill-box;transform-origin:center;animation:fp .45s ease-in-out infinite alternate}@keyframes fp{to{transform:scaleY(.3)}}
+.wv{animation:wv 3.5s linear infinite}.wv2{animation:wv 2.2s linear infinite reverse}@keyframes wv{to{transform:translateX(-200px)}}
+.sh{animation:sh 2s ease-in-out infinite alternate}@keyframes sh{to{opacity:.4;transform:translateX(6px)}}
+.boat{animation:bt 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}@keyframes bt{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(3px)}}
+.star{animation:tw2 2.4s ease-in-out infinite}@keyframes tw2{50%{opacity:.15}}
+.win{animation:wn 3s steps(1) infinite}@keyframes wn{50%{opacity:.15}}
+.bm{transform-box:view-box;transform-origin:0 0;animation:bs 5s ease-in-out infinite alternate}.bm2{animation-direction:alternate-reverse}@keyframes bs{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.bc{animation:bk 1s infinite}
+.st{transform-box:fill-box;transform-origin:center;animation:th .4s cubic-bezier(.3,1.7,.5,1) both}@keyframes th{from{transform:scale(2.2) rotate(8deg);opacity:0}}
+.sw{animation:rot 3s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.bp{animation:bpp 3s infinite}@keyframes bpp{0%,100%{opacity:0}10%{opacity:1}}
+.ln{opacity:0;animation:li .2s steps(1) forwards}@keyframes li{to{opacity:1}}
+.col{animation:cs 5s linear infinite}@keyframes cs{from{transform:translateY(330px)}to{transform:translateY(-400px)}}
+.scn{animation:sn 2.2s linear infinite}@keyframes sn{from{transform:translateY(0)}to{transform:translateY(320px)}}
+.pg2{transform-box:fill-box;transform-origin:left;animation:pgx 2.4s .9s ease-in-out both;transform:scaleX(0)}@keyframes pgx{to{transform:scaleX(1)}}
+.cur2{animation:bk .8s steps(1) infinite}
+.wp{animation:wpp .5s steps(1) infinite alternate}@keyframes wpp{to{opacity:.55}}
+.gl1{animation:gl1 .9s steps(2) infinite}@keyframes gl1{50%{transform:translate(8px,2px)}}
+
+/* ===== RPM TOUR v4: молочный стиль ===== */
+body.legal{background:#faf6ee radial-gradient(#3a2e2410 1px,transparent 1px) 0 0/22px 22px}
+.legal #brand{letter-spacing:.04em}
+nav a.on{background:#b9672f22;color:#8a4a1f}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;padding:38px 30px;background:#f1e6d3;color:#3a2e24;box-shadow:6px 6px 0 #b9672f}
+.hero h1{font-size:clamp(30px,4.8vw,54px);margin:18px 0}
+.hero h1 em{font-style:normal;color:#b9672f}
+.hero p.lead{color:#5b4a3c;max-width:48ch}
+.hero::after{color:#3a2e24;opacity:.5}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1.5px solid #3a2e24;border-radius:999px;font-weight:600;font-size:14px;background:#fffdf9}
+.badge b{width:8px;height:8px;border-radius:50%;background:#2f9e6a;animation:bk 1.4s infinite}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.legal .btn.ghost{background:transparent;color:#3a2e24;border:2px solid #3a2e24;box-shadow:none}
+.legal .btn.ghost:hover{background:#3a2e24;color:#faf6ee}
+.map{position:relative;aspect-ratio:6/5;border-radius:12px;background:#fffdf9;border:2px solid #3a2e24;overflow:hidden}
+.map svg{width:100%;height:100%;display:block}
+.route{fill:none;stroke:#b9672f;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:2 11}
+.route-draw{fill:none;stroke:#2f6f6a;stroke-width:4;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 5s .6s ease-in-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.land{fill:#eadcc3}.water{fill:#2f6f6a;opacity:.14}
+.pin{transform-box:fill-box;transform-origin:center;animation:pop .6s both}
+@keyframes pop{from{transform:scale(0)}}
+.lb{font:700 13px Inter,sans-serif;fill:#3a2e24}
+.flag rect{fill:#3a2e24}.flag text{fill:#faf6ee;font:700 13px "JetBrains Mono",monospace}
+.sv svg{width:42px;height:42px;stroke:#b9672f;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.legal .card p,.legal .card small{color:#5b4a3c}
+.quote{background:#3a2e24;color:#faf6ee;border-radius:14px;padding:56px 22px 0;text-align:center;overflow:hidden;box-shadow:6px 6px 0 #b9672f}
+.quote h2{max-width:22ch;margin:0 auto 24px;font-size:clamp(24px,4vw,40px)}
+.quote .btn{background:#faf6ee;color:#3a2e24;box-shadow:none}
+.quote .mq{margin:44px 0 0;background:#b9672f}
+.faq{background:#fffdf9;border:2px solid #3a2e24;border-radius:10px;padding:14px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.faq summary::after{content:"+";font-size:22px;line-height:1;color:#b9672f;transition:transform .3s}
+.faq[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:10px 0 0;color:#5b4a3c}
+.phone2{font:800 clamp(30px,6vw,52px) "Playfair Display",serif;color:#3a2e24;text-decoration:none}
+.cts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.cts small{display:block;color:#5b4a3c}
+#up{position:fixed;right:16px;bottom:18px;z-index:30;width:44px;height:44px;border-radius:50%;border:2px solid #3a2e24;background:#faf6ee;font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.3s}
+#up.show{opacity:1;pointer-events:auto}
+.shop #up{display:none}
+.legal #toast{background:#3a2e24}
+#reqOk{color:#2f6f6a;font-weight:600}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding:28px 20px}}
+@media(max-width:760px){nav{display:none}}
+
+/* ===== v5: цвета штатов и новые блоки ===== */
+.fs circle,.fs .flag rect{fill:#c8553d}.fw circle,.fw .flag rect{fill:#2f6f6a}.fn circle,.fn .flag rect{fill:#5b5ea6}
+.hl{animation:hl .5s ease-in-out infinite alternate}@keyframes hl{to{transform:scale(1.18)}}
+.dir[data-s=South] .stamp,.dir[data-s=South] h3{color:#c8553d;border-color:#c8553d}
+.dir[data-s=West] .stamp,.dir[data-s=West] h3{color:#2f6f6a;border-color:#2f6f6a}
+.dir[data-s=North] .stamp,.dir[data-s=North] h3{color:#5b5ea6;border-color:#5b5ea6}
+.live{font-size:14px;color:#5b4a3c;margin:14px 0 0}.live b{font-family:"JetBrains Mono",monospace}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.ch{border:1.5px solid #8886;background:transparent;color:inherit;border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;transition:.2s}
+.ch.on{background:#3a2e24;color:#faf6ee;border-color:#3a2e24}
+.bld{max-width:560px}.bld p{margin:6px 0}.bld label{display:block;margin:10px 0}.bld input[type=range]{width:100%;accent-color:#b9672f}
+.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto;margin:0}
+.out{background:#f1e6d3;border:1.5px dashed #3a2e24;border-radius:8px;padding:12px;font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;margin:12px 0}
+textarea{resize:vertical}
+.tools{display:flex;gap:8px;margin:6px 0 10px}.tools input{flex:1;margin:0}.tools select{width:auto;margin:0;background:#121212}
+.shop .ch{color:#aaa;border-color:#e11d2e66}.shop .ch.on{background:#e11d2e;color:#fff;border-color:#e11d2e}
+.row{flex-wrap:wrap}.row .nm{flex:1 1 40%}
+.fv{background:none;border:0;color:#555;font-size:18px;cursor:pointer;transition:.2s}.fv.on{color:#facc15;transform:scale(1.2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.two .btn{margin:0}
+.shop input,.shop select,.shop textarea{background:#0d0d0d;color:#ddd}
+
+</style>
+</head>
+<body class="legal">
+<canvas id="fx"></canvas><div class="scan"></div><div id="toast"></div>
+<header>
+  <a id="brand" href="#top" style="text-decoration:none;color:inherit;font-weight:800">RPM TOUR</a>
+  <nav aria-label="Разделы"><a href="#about">О нас</a><a href="#routes">Маршруты</a><a href="#builder">Конструктор</a><a href="#service">Услуги</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></nav>
+  <div class="right">
+    <button id="cartBtn" class="cartbtn" hidden>🛒 <span id="cartCount">0</span></button>
+    <button id="vpn" class="vpn" role="switch" aria-checked="false">🛡 VPN: <span id="vpnTxt">OFF</span><i class="tg"></i></button>
+  </div>
+</header>
+<button id="up" aria-label="Наверх">↑</button>
+
+<!-- РЕЖИМ 1: турагентство -->
+<main id="legal"><div id="top"></div>
+<section class="hero">
+  <div class="hc">
+    <span class="badge"><b></b>Время работы: круглосуточно</span>
+    <h1>Турагентство<br><em>RPM TOUR</em></h1>
+    <p class="lead"><strong>RPM TOUR</strong> — турагентство в штате RPM. Оформляет «туры», сдаёт автобусы, ведёт страничку в Discord. Выглядит как мелкий, ничем не примечательный бизнес, поэтому к нему мало кто придирается.</p>
+    <div class="cta"><a class="btn" href="https://discord.gg/mhNEyEeY2">Discord сервер</a><a class="btn ghost" href="https://discord.com/users/659447364267933696">Связь с директором турагентства</a></div>
+    <p class="live">Сейчас <b id="now">--:--</b> — офис открыт</p>
+  </div>
+  <div class="map" aria-hidden="true"><svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMid slice">
+    <rect class="water" width="600" height="500"/>
+    <path class="land" d="M0 120C70 90 140 160 210 150S300 250 250 330 120 420 60 500H0Z"/>
+    <path class="land" d="M520 0C560 60 600 80 600 80V230C560 220 500 170 480 110S470 20 520 0Z"/>
+    <path id="r" class="route" d="M70 430C170 420 160 300 260 290S330 380 400 300 430 140 520 110"/>
+    <path class="route-draw" d="M70 430C170 420 160 300 260 290S330 380 400 300 430 140 520 110"/>
+    <circle class="pin" style="animation-delay:.2s" cx="70" cy="430" r="8" fill="#3a2e24"/>
+    <g class="pin fs" data-s="South" style="animation-delay:2.2s"><circle cx="260" cy="290" r="9"/><g class="flag" transform="translate(204 238)"><rect width="108" height="28" rx="5"/><text x="10" y="19">Штат South</text></g></g>
+    <g class="pin fw" data-s="West" style="animation-delay:3.7s"><circle cx="400" cy="300" r="9"/><g class="flag" transform="translate(348 340)"><rect width="108" height="28" rx="5"/><text x="10" y="19">Штат West</text></g></g>
+    <g class="pin fn" data-s="North" style="animation-delay:5.2s"><circle cx="520" cy="110" r="9"/><g class="flag" transform="translate(396 56)"><rect width="108" height="28" rx="5"/><text x="10" y="19">Штат North</text></g></g>
+    <g><circle r="15" fill="#3a2e24"/><path d="M-8 2h16l-3 6h-10zM-1-9v10h7z" fill="#faf6ee"/><animateMotion dur="5s" begin=".6s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"><mpath href="#r"/></animateMotion></g>
+  </svg></div>
+</section>
+<div class="mq"><div>ТУРЫ ★ WEST ★ SOUTH ★ NORTH ★ КРУИЗЫ ★ ЧАРТЕРЫ ★ ТУРЫ ★ WEST ★ SOUTH ★ NORTH ★ КРУИЗЫ ★ ЧАРТЕРЫ ★ </div></div>
+
+<section class="sec rv" id="about"><h2>О нашей компании</h2>
+  <p style="max-width:62ch;font-size:19px">Крупное турагентство. Оформляют путёвки, собирают группы, организуют выезды. Клиентов — сотни, офис просторный, в штате много людей. Строим маршруты — от маленьких городов до морских просторов.</p>
+  <p style="max-width:62ch;font-size:19px">Много клиентов, большой автопарк, свой корабль для «особых групп». Всё легально…</p>
+</section>
+
+<section class="sec rv" id="routes"><h2>Наши маршруты</h2><div class="grid" id="dirs"></div></section>
+
+<section class="sec rv" id="builder"><h2>Конструктор маршрута</h2>
+  <div class="card bld">
+    <p>Штаты по порядку (можно несколько):</p>
+    <div class="chips" id="bSt"><button class="ch" data-s="West">West</button><button class="ch" data-s="South">South</button><button class="ch" data-s="North">North</button></div>
+    <p>Транспорт:</p>
+    <div class="chips" id="bTr"><button class="ch on" data-t="Автобус">Автобус</button><button class="ch" data-t="Корабль">Корабль</button><button class="ch" data-t="Самолёт">Самолёт</button></div>
+    <label>Людей в группе: <b id="bNv">4</b><input type="range" id="bN" min="1" max="30" value="4"></label>
+    <label class="chk"><input type="checkbox" id="bGuide"> Нужен гид</label>
+    <pre id="bOut" class="out"></pre>
+    <div class="cta"><button class="btn" id="bCopy">Скопировать заявку</button><a class="btn ghost" href="https://discord.com/users/659447364267933696">Отправить директору</a></div>
+  </div></section>
+
+<section class="sec rv" id="service"><h2>Наши услуги</h2><div class="grid"><article class="card sv rv"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-8 9-8 27 0 36M24 6c8 9 8 27 0 36"/></svg><h3>Международные туры</h3><p>Путёвки «под ключ»: перелёт, отель, трансферы. Клиентов много, есть база проверенных партнёров.</p></article><article class="card sv rv"><svg viewBox="0 0 48 48"><circle cx="34" cy="12" r="5"/><path d="M4 40c8-14 14-14 20-4 4-8 8-10 20 4M4 40h40"/></svg><h3>Экскурсии по штату RPM</h3><p>Маршруты по красивым и уникальным местам внутри штата. Группы небольшие, с гидом из нашего офиса</p></article><article class="card sv rv"><svg viewBox="0 0 48 48"><circle cx="16" cy="16" r="6"/><circle cx="34" cy="18" r="5"/><path d="M4 40c0-9 6-14 12-14s12 5 12 14M30 28c8-2 14 3 14 12"/></svg><h3>Корпоративные выезды</h3><p>Организуем поездки для крупных «команд»: транспорт, программа, питание. Чем больше группа, тем интереснее задача.</p></article><article class="card sv rv"><svg viewBox="0 0 48 48"><path d="M6 30h36l-5 10H11zM24 8v22M24 10l12 16H24"/><path d="M4 44c5 0 5-2 10-2s5 2 10 2 5-2 10-2 5 2 10 2"/></svg><h3>Премиальные круизы</h3><p>Закрытые морские маршруты. Рейсы не для всех — только по записи и через «проверенных» людей. Для тех, кто «в теме», это ещё и удобный способ куда-то съездить.</p></article><article class="card sv rv"><svg viewBox="0 0 48 48"><path d="M8 40C8 20 22 28 24 16s12 0 16-8"/><circle cx="8" cy="40" r="3.5"/><circle cx="40" cy="8" r="3.5"/><path d="M30 36l4 4 8-9"/></svg><h3>Индивидуальные маршруты</h3><p>Составляем сложные программы под конкретного человека. Гибкость — это плюс: можно «замазать» лишние точки на карте.</p></article><article class="card sv rv"><svg viewBox="0 0 48 48"><path d="M4 28l40-18-12 30-10-10zM22 30l22-20"/></svg><h3>Частные чартеры</h3><p>Не массовые рейсы, а индивидуальные заказы. Автобусы, суда, самолёты — всё оформляется как аренда для мероприятия.</p></article></div></section>
+
+<section class="sec rv"><h2>Промо-ролик</h2><div class="reel" id="reelL"><div class="scene"></div><div class="cap"></div><div class="ctl"><button aria-label="Пауза">⏸</button><div class="bar"></div></div></div></section>
+
+<section class="sec rv"><div class="quote">
+  <h2><strong>RPM TOUR.</strong> «Строим маршруты. Штаты West, South и North — выбирайте направление».</h2>
+  <a class="btn" href="https://discord.gg/mhNEyEeY2">Воспользоваться нашими услугами</a>
+  <div class="mq"><div>ТУРЫ ★ WEST ★ SOUTH ★ NORTH ★ КРУИЗЫ ★ ЧАРТЕРЫ ★ ТУРЫ ★ WEST ★ SOUTH ★ NORTH ★ КРУИЗЫ ★ ЧАРТЕРЫ ★ </div></div>
+</div></section>
+
+<section class="sec rv" id="reviews"><h2>Отзывы наших клиентов</h2><div class="grid" id="revGrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><blockquote class="card rv" style="margin:0"><p>«Тур в соседний штат оформили за час, отель подобрали под бюджет. Будем пользоваться услугами еще»</p><b>Мартин Телло</b><br><small>Менеджер проектов в Pixels</small></blockquote><blockquote class="card rv" style="margin:0"><p>«Экскурсии по RPM — ок, гид рассказывает интересно. Цены адекватные.»</p><b>Шторм Уэйн</b><br><small>HR в DD agency</small></blockquote><blockquote class="card rv" style="margin:0"><p>«Оформили тур, а ещё в офисе есть магазин. Взял тот самый «эксклюзивный набор для экспедиций». Выглядит солидно. Для своих, наверное, самое то.»</p><b>Луфи Уэйн</b><br><small>Основатель Pic Pen studio</small></blockquote><blockquote class="card rv" style="margin:0"><p>«Сделали и тур, и «частный пакет». Чемодан большой, с дополнительными замками. Говорят, для серьёзных поездок. Спасибо, всё тихо»</p><b>Дантес Уэйн</b><br><small>Креативный директор SoSoul magazine</small></blockquote></div></section>
+
+<section class="sec rv"><h2>Ваш отзыв</h2>
+  <form id="rvForm" class="card" novalidate style="max-width:480px"><input name="n" placeholder="Ваше имя"><textarea name="t" rows="3" placeholder="Ваш отзыв"></textarea><button class="btn">Добавить отзыв</button><p style="font-size:13px">Отзыв сохраняется только в вашем браузере.</p></form></section>
+
+<section class="sec rv" id="req"><h2>Оставить заявку</h2>
+  <form id="reqForm" class="card" novalidate style="max-width:480px">
+    <input name="n" placeholder="Имя"><input name="p" placeholder="Discord или телефон">
+    <select id="dirSel"></select>
+    <button class="btn">Отправить заявку</button>
+    <p id="reqOk" hidden>Спасибо! Менеджер свяжется с вами</p>
+  </form>
+</section>
+
+<section class="sec rv"><h2>Частые вопросы</h2>
+  <details class="faq"><summary>Когда вы работаете?</summary><p>Круглосуточно, без выходных.</p></details>
+  <details class="faq"><summary>Как оформить заказ на маршрут?</summary><p>Оставьте заявку выше или напишите в наш Discord — менеджер ответит.</p></details>
+  <details class="faq"><summary>Как связаться с директором?</summary><p>Через Discord по кнопке в разделе «Контакты» или по телефону.</p></details>
+</section>
+
+<section class="sec rv" id="contacts"><div class="cts">
+  <div><small>Контакт директора</small><a class="phone2" href="tel:89536330" title="RPM IPhone">89536330</a></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="copyPh">Скопировать номер</button><a class="btn" href="https://discord.com/users/659447364267933696">Написать директору в Discord</a></div>
+</div></section>
+<footer>© RPM TOUR</footer>
+</main>
+
+<!-- РЕЖИМ 2: магазин -->
+<main id="shop" hidden>
+  <div class="status"><i></i> СОЕДИНЕНИЕ ЗАЩИЩЕНО · AES-256 · УЗЕЛ 127.0.0.1 · <span id="clock"></span></div>
+  <h1 class="glitch" data-t="&gt; прайс_лист">&gt; прайс_лист<span class="cur">_</span></h1>
+  <div class="reel red" id="reelS"><div class="scene"></div><div class="cap"></div><div class="ctl"><button aria-label="Пауза">⏸</button><div class="bar"></div></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Поиск по прайсу..."><select id="sort"><option value="">Без сортировки</option><option value="a">Цена ↑</option><option value="d">Цена ↓</option></select><button class="add" id="hist">История</button></div>
+  <div class="chips" id="cats"></div>
+  <div id="catalog"></div>
+</main>
+
+<!-- Корзина (на мобильных — снизу) -->
+<div id="cartModal" class="modal" hidden><div class="box">
+  <div class="mh"><b>Корзина</b><button class="x" data-close>✕</button></div>
+  <div id="cartList"></div>
+  <div id="cartWarn" class="note y" hidden>Патроны без оружия — проверьте заказ</div>
+  <div class="total">Итого: <b id="cartTotal">0$</b></div>
+  <div class="two"><button class="btn alt" id="cartClr">Очистить</button><button class="btn alt" id="cartCp">Копировать список</button></div>
+  <button class="btn" id="checkout">Оформить заказ</button>
+</div></div>
+
+<!-- Форма заказа -->
+<div id="orderModal" class="modal" hidden>
+  <form class="box" id="orderForm" novalidate>
+    <div class="mh"><b>Оформление заказа</b><button type="button" class="x" data-close>✕</button></div>
+    <label>Никнейм<input name="nick"></label>
+    <label>Discord/Telegram тег<input name="tag"></label>
+    <label>Способ связи<select name="via"><option>Discord</option><option>Telegram</option></select></label>
+    <label>Фракция<select name="fac"><option>Банда</option><option>Гражданский</option></select></label>
+    <label>Комментарий (необязательно)<textarea name="cm" rows="2"></textarea></label>
+    <div id="msg" class="note" hidden></div>
+    <button class="btn" id="sendBtn">Отправить заказ</button>
+    <button type="button" class="btn alt" id="copyBtn" hidden>Скопировать заказ</button>
+  </form>
+</div>
+
+<div id="histModal" class="modal" hidden><div class="box"><div class="mh"><b>История заказов</b><button class="x" data-close>✕</button></div><div id="histList"></div><button class="btn alt" id="histClear">Очистить историю</button></div></div>
+
+<!-- Анимация переключения VPN -->
+<div id="overlay" hidden><pre id="term"></pre></div>
+
+<script>
+/* ===== Настройки ===== */
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1581880226512638042/QfjQJQg1mcagGv1JRaWgp5CC6WwE4-gc4l6beXS8rVnYNtDgbTzx9vLiHgKKA3Sd5O4R";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "$"; // 25000 -> 25.000$
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ===== Данные: направления ===== */
+const DIRS = [
+  { n: "West", e: "W", d: "Западное направление штата. Маршруты под вашу группу." },
+  { n: "South", e: "S", d: "Южное направление штата. Маршруты под вашу группу." },
+  { n: "North", e: "N", d: "Северное направление штата. Маршруты под вашу группу." }
+];
+
+/* ===== Данные: прайс магазина ===== */
+const SHOP = [
+  { cat: "Оружие", items: [
+    ["Пистолет «Desert Deagle»", 25000], ["Штурмовик «AKS-74U»", 35000],
+    ["Дробовик «MP43E»", 45000], ["Дробовик «Saiga-12»", 60000],
+    ["Штурмовик «AK-74»", 65000], ["Винтовка «SVD»", 75000] ] },
+  { cat: "Патроны", note: "⚠ Торг невозможен", items: [
+    ["Патроны пистолетные «Deagle» (7 шт)", 1500], ["Патроны автоматные «AKS-74» (30 шт)", 1800],
+    ["Дробь «MP43E»/«Saiga-12» (6 шт)", 2000], ["Патроны автоматные «AK-74» (30 шт)", 1800],
+    ["Патроны «SVD» (5 шт)", 1800] ] },
+  { cat: "Дополнительно", items: [
+    ["Кувалда", 15000], ["Гражданский бронежилет", 25000], ["Маска", 10000], ["Проверка детектором", 20000] ] },
+  { cat: "Обвесы", items: [
+    ["Коллиматорный прицел T1", 7500], ["Прицел ОКР-7", 15000], ["Заводской лёгкий приклад", 15000],
+    ["Рукоятка TD", 15000], ["Пламегаситель Cyclone D2", 15000],
+    ["Передняя рукоять TD BLACK", 15000], ["Оптический прицел ПСО", 15000] ] }
+];
+// Плоский список товаров с id вида "группа-номер"
+const ITEMS = [];
+SHOP.forEach((g, gi) => g.items.forEach((it, i) => ITEMS.push({ id: gi + "-" + i, cat: g.cat, name: it[0], price: it[1] })));
+const byId = id => ITEMS.find(x => x.id === id);
+
+/* ===== Режим 1: направления и заявка ===== */
+$("#dirs").innerHTML = DIRS.map(d => `<div class="card dir" data-s="${d.n}"><div class="stamp">${d.e}</div><h3>${d.n}</h3>
+  <p>${d.d}</p><a class="btn" href="#req" data-d="${d.n}">Заказать маршрут</a></div>`).join("");
+$("#dirSel").innerHTML = DIRS.map(d => `<option>${d.n}</option>`).join("");
+$("#dirs").onclick = e => { const d = e.target.dataset.d; if (!d) return; $("#dirSel").value = d;
+  const c = document.querySelector('#bSt [data-s="' + d + '"]'); if (c && !c.classList.contains("on")) c.click(); };
+// наведение на карточку маршрута подсвечивает штат на карте
+$("#dirs").onmouseover = e => { const c = e.target.closest(".dir");
+  document.querySelectorAll(".map .pin[data-s]").forEach(p => p.classList.toggle("hl", !!c && p.dataset.s === c.dataset.s)); };
+$("#reqForm").onsubmit = e => { // заявка с проверкой полей (никуда не отправляется)
+  e.preventDefault(); const f = e.target; let ok = true;
+  [f.n, f.p].forEach(i => { const bad = !i.value.trim(); i.classList.toggle("err", bad); if (bad) ok = false; });
+  if (!ok) return; $("#reqOk").hidden = false; f.reset(); setTimeout(() => $("#reqOk").hidden = true, 6000);
+};
+
+/* ===== Режим 2: каталог ===== */
+const AMMO_FOR = { "0-0": "1-0", "0-1": "1-1", "0-2": "1-2", "0-3": "1-2", "0-4": "1-3", "0-5": "1-4" }; // оружие -> патроны к нему
+let fav = []; try { fav = JSON.parse(store.get("fav", "[]")) || []; } catch (e) {}
+const F = { cat: "Все", q: "", sort: "" };
+const CATS = ["Все", "★ Избранное"].concat(SHOP.map(g => g.cat));
+function renderCatalog() {
+  $("#cats").innerHTML = CATS.map(c => `<button class="ch${F.cat === c ? " on" : ""}" data-c="${c}">${c}</button>`).join("");
+  let html = "";
+  SHOP.forEach((g, gi) => {
+    let list = ITEMS.filter(x => x.id.startsWith(gi + "-"));
+    if (F.cat === "★ Избранное") list = list.filter(x => fav.includes(x.id)); else if (F.cat !== "Все" && F.cat !== g.cat) list = [];
+    if (F.q) list = list.filter(x => x.name.toLowerCase().includes(F.q));
+    if (F.sort) list.sort((a, b) => F.sort === "a" ? a.price - b.price : b.price - a.price);
+    if (!list.length) return;
+    html += `<div class="grp"><h2>${g.cat}</h2>${g.note ? `<div class="note y">${g.note}</div>` : ""}` + list.map(x => `<div class="row"><button class="fv${fav.includes(x.id) ? " on" : ""}" data-fav="${x.id}" aria-label="В избранное">★</button><span class="nm">${x.name}</span><span class="pr">${fmt(x.price)}</span>${AMMO_FOR[x.id] ? `<button class="add" data-kit="${x.id}">+ патроны</button>` : ""}<button class="add" data-add="${x.id}">➕ В корзину</button></div>`).join("") + "</div>";
+  });
+  $("#catalog").innerHTML = html || '<div class="note y">Ничего не найдено</div>';
+}
+$("#catalog").onclick = e => { const d = e.target.dataset;
+  if (d.add) chg(d.add, 1);
+  else if (d.kit) { chg(d.kit, 1); chg(AMMO_FOR[d.kit], 1); toast("✔ Комплект: оружие + патроны"); }
+  else if (d.fav) { const i = fav.indexOf(d.fav); i < 0 ? fav.push(d.fav) : fav.splice(i, 1); store.set("fav", JSON.stringify(fav)); renderCatalog(); } };
+$("#cats").onclick = e => { if (e.target.dataset.c) { F.cat = e.target.dataset.c; renderCatalog(); } };
+$("#q").oninput = e => { F.q = e.target.value.trim().toLowerCase(); renderCatalog(); };
+$("#sort").onchange = e => { F.sort = e.target.value; renderCatalog(); };
+renderCatalog();
+
+/* ===== Корзина (localStorage) ===== */
+let cart = {};
+try { cart = JSON.parse(store.get("cart", "{}")) || {}; } catch (e) { cart = {}; }
+Object.keys(cart).forEach(id => { if (!byId(id)) delete cart[id]; });
+const total = () => Object.entries(cart).reduce((s, [id, q]) => s + byId(id).price * q, 0);
+function chg(id, d) {
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0) delete cart[id];
+  store.set("cart", JSON.stringify(cart));
+  renderCart();
+  if (d > 0) { toast("✔ " + byId(id).name + " — в корзине"); const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+}
+function renderCart() {
+  const ids = Object.keys(cart);
+  $("#cartCount").textContent = ids.reduce((s, id) => s + cart[id], 0);
+  $("#cartList").innerHTML = ids.length ? ids.map(id => `<div class="crow"><span class="nm">${byId(id).name}<br><small>${fmt(byId(id).price)}</small></span>
+    <button data-c="${id}" data-d="-1">−</button><b>${cart[id]}</b><button data-c="${id}" data-d="1">+</button><button data-c="${id}" data-d="0">✕</button></div>`).join("")
+    : "<p>Корзина пуста</p>";
+  $("#cartTotal").textContent = fmt(total());
+  // Предупреждение: патроны без оружия
+  const has = c => ids.some(id => byId(id).cat === c);
+  $("#cartWarn").hidden = !(has("Патроны") && !has("Оружие"));
+}
+$("#cartList").onclick = e => {
+  const id = e.target.dataset.c; if (!id) return;
+  const d = +e.target.dataset.d;
+  chg(id, d === 0 ? -cart[id] : d);
+};
+renderCart();
+
+/* ===== Модальные окна ===== */
+const open = id => { $(id).hidden = false; };
+const closeAll = () => document.querySelectorAll(".modal").forEach(m => m.hidden = true);
+$("#cartBtn").onclick = () => open("#cartModal");
+$("#checkout").onclick = () => { closeAll(); $("#msg").hidden = true; $("#copyBtn").hidden = true; open("#orderModal"); };
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m || e.target.dataset.close !== undefined) m.hidden = true; }));
+
+/* ===== Отправка заказа в Discord ===== */
+function showMsg(cls, text) { const m = $("#msg"); m.className = "note " + cls; m.textContent = text; m.hidden = false; }
+function orderText(f) {
+  const lines = Object.entries(cart).map(([id, q]) => `• ${byId(id).name} × ${q} — ${fmt(byId(id).price * q)}`);
+  return `Покупатель: ${f.nick.value.trim()}\nСвязь: ${f.via.value} ${f.tag.value.trim()}\nФракция: ${f.fac.value}\n${lines.join("\n")}\nИтого: ${fmt(total())}\nКомментарий: ${f.cm.value.trim() || "—"}`;
+}
+$("#orderForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target; $("#copyBtn").hidden = true;
+  // Валидация обязательных полей
+  let ok = true;
+  [f.nick, f.tag].forEach(i => { const bad = !i.value.trim(); i.classList.toggle("err", bad); if (bad) ok = false; });
+  if (!ok) return showMsg("r", "Заполните обязательные поля");
+  if (!Object.keys(cart).length) return showMsg("r", "Корзина пуста");
+  // Защита от спама: раз в 60 секунд
+  const wait = 60 - Math.floor((Date.now() - (+store.get("lastOrder", 0))) / 1000);
+  if (wait > 0) return showMsg("y", `Подождите ${wait} сек`);
+  const lines = Object.entries(cart).map(([id, q]) => `• ${byId(id).name} × ${q} — ${fmt(byId(id).price * q)}`).join("\n");
+  const payload = {
+    username: "Магазин | Заказы",
+    embeds: [{
+      title: "🛒 Новый заказ", color: 15158332,
+      fields: [
+        { name: "👤 Покупатель", value: f.nick.value.trim().slice(0, 200), inline: true },
+        { name: "💬 Связь", value: (f.via.value + " " + f.tag.value.trim()).slice(0, 200), inline: true },
+        { name: "🏴 Фракция", value: f.fac.value, inline: true },
+        { name: "📦 Товары", value: lines.slice(0, 1000), inline: false },
+        { name: "💰 Итого", value: fmt(total()), inline: false },
+        { name: "📝 Комментарий", value: f.cm.value.trim().slice(0, 1000) || "—", inline: false }
+      ],
+      footer: { text: "Заказ с сайта" }, timestamp: new Date().toISOString()
+    }]
+  };
+  const text = orderText(f);
+  $("#sendBtn").disabled = true;
+  try {
+    const r = await fetch(WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (!r.ok) throw new Error(r.status);
+    store.set("lastOrder", Date.now()); pushHist(text);
+    cart = {}; store.set("cart", "{}"); renderCart();
+    showMsg("g", "Заказ отправлен! Ожидайте выдачи.");
+  } catch (err) {
+    showMsg("r", "Ошибка отправки. Скопируйте заказ и передайте вручную.");
+    $("#copyBtn").hidden = false;
+    $("#copyBtn").onclick = async () => {
+      try { await navigator.clipboard.writeText(text); $("#copyBtn").textContent = "Скопировано ✔"; }
+      catch (x) { prompt("Скопируйте заказ:", text); }
+    };
+  }
+  $("#sendBtn").disabled = false;
+};
+
+/* ===== Переключатель VPN ===== */
+let mode = store.get("vpn_mode", "off") === "on" ? "on" : "off";
+let busy = false;
+const LINES = {
+  on: ["> Подключение к защищённому серверу...", "> Маршрутизация трафика...", "> Шифрование AES-256...", "> Соединение защищено ✔"],
+  off: ["> Отключение от сервера...", "> Восстановление обычного режима...", "> Готово ✔"]
+};
+function apply(m) {
+  const on = m === "on";
+  document.body.className = on ? "shop" : "legal";
+  $("#legal").hidden = on; $("#shop").hidden = !on; $("#cartBtn").hidden = !on;
+  $("#vpnTxt").textContent = on ? "ON" : "OFF";
+  $("#vpn").setAttribute("aria-checked", on);
+  $("#brand").textContent = on ? "> shop_" : "RPM TOUR";
+  closeAll(); fx(on); if (!on) count();
+}
+apply(mode); // при загрузке — без анимации
+$("#vpn").onclick = () => {
+  if (busy) return; busy = true;
+  const to = mode === "on" ? "off" : "on", L = LINES[to], ov = $("#overlay"), t = $("#term");
+  t.textContent = ""; ov.hidden = false;
+  requestAnimationFrame(() => ov.classList.add("show"));            // затемнение 300мс
+  L.forEach((l, i) => setTimeout(() => t.textContent += l + "\n", 300 + i * 400)); // строки по одной
+  setTimeout(() => { mode = to; store.set("vpn_mode", to); apply(to); window.scrollTo(0, 0); }, 300 + L.length * 400);
+  setTimeout(() => { ov.classList.remove("show"); setTimeout(() => { ov.hidden = true; busy = false; }, 300); }, 300 + L.length * 400 + 600);
+};
+
+/* ===== Эффекты ===== */
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); }
+// Цифровой «дождь» на фоне магазина
+var fxRaf = 0;
+function fx(on) {
+  const c = $("#fx"); cancelAnimationFrame(fxRaf);
+  if (!on || calm) return;
+  const x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const d = Array.from({ length: Math.floor(c.width / 16) }, () => Math.random() * 40);
+  (function draw() {
+    x.fillStyle = "rgba(10,10,10,.12)"; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = "#e11d2e"; x.font = "14px monospace";
+    d.forEach((y, i) => { x.fillText(String.fromCharCode(0x30A0 + Math.random() * 96), i * 16, y * 16); d[i] = y * 16 > c.height && Math.random() > .975 ? 0 : y + 1; });
+    fxRaf = requestAnimationFrame(draw);
+  })();
+}
+// Счётчики в hero
+function count() {
+  document.querySelectorAll("[data-n]").forEach(el => {
+    const n = +el.dataset.n, t0 = performance.now();
+    (function s(t) { const p = Math.min((t - t0) / 1800, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))).toLocaleString("ru-RU") + "+"; if (p < 1) requestAnimationFrame(s); })(t0);
+  });
+}
+// Появление блоков при прокрутке
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll(".rv").forEach(e => calm ? e.classList.add("in") : io.observe(e));
+setInterval(() => { $("#clock").textContent = new Date().toLocaleTimeString("ru-RU"); }, 1000);
+addEventListener("resize", () => { if (mode === "on") fx(true); });
+
+/* ===== Промо-ролик: рисованные SVG-сцены ===== */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const svg = b => `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice">${b}</svg>`;
+const bird = (x, y, d) => `<g transform="translate(${x} ${y})"><path class="bird" style="animation-delay:${d}s" d="M0 0q7-9 14 0q7-9 14 0" fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round"/></g>`;
+const SC = {
+  dawn: () => svg(`<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3557"/><stop offset=".7" stop-color="#e76f51"/><stop offset="1" stop-color="#f4a261"/></linearGradient><linearGradient id="t"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+    <rect width="800" height="320" fill="url(#a)"/><circle class="sun" cx="560" cy="215" r="48" fill="#ffd166"/>
+    <g class="cl" fill="#fff" opacity=".35"><ellipse cx="150" cy="80" rx="70" ry="13"/><ellipse cx="200" cy="70" rx="40" ry="11"/><ellipse cx="640" cy="112" rx="80" ry="12"/></g>
+    <path d="M0 250L120 170 210 230 330 140 470 250 600 180 720 240 800 200V320H0Z" fill="#355070"/><path d="M0 292L90 238 190 288 300 224 420 292 560 244 700 294 800 258V320H0Z" fill="#14213d"/>
+    ${bird(250,70,0)}${bird(290,52,.2)}${bird(330,80,.1)}
+    <g class="pl"><rect x="-200" y="-1.5" width="200" height="3" fill="url(#t)"/><path d="M-12 0l-8-9h9l16 9-16 9h-9z" fill="#fff"/><path d="M10 0l6-3 8 3-8 3z" fill="#fff"/></g>`),
+  sea: () => svg(`<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b2cbf" stop-opacity=".8"/><stop offset=".6" stop-color="#ff7b54"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs>
+    <rect width="800" height="320" fill="url(#b)"/><circle class="sun2" cx="400" cy="170" r="58" fill="#fff3b0"/><rect y="196" width="800" height="124" fill="#1b4965"/>
+    <g fill="#fff3b0" class="sh"><rect x="360" y="204" width="80" height="4"/><rect x="372" y="216" width="56" height="4"/><rect x="380" y="228" width="40" height="4"/><rect x="388" y="240" width="24" height="4"/></g>
+    <g class="wv"><path d="M-200 226q50-16 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V320H-200Z" fill="#2a6f97" opacity=".85"/></g>
+    <g transform="translate(250 232)"><g class="boat"><path d="M-44 0h88l-16 18h-56z" fill="#14213d"/><path d="M2 -6V-74L38 -6z" fill="#f5eee1"/><path d="M-4 -6V-58L-34 -6z" fill="#e4572e"/></g></g>
+    <g class="wv2"><path d="M-200 262q50-16 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V320H-200Z" fill="#14213d" opacity=".9"/></g>${bird(560,60,0)}${bird(610,82,.3)}`),
+  city: () => { let st = "", b = "", w = "", x = 0;
+    for (let i = 0; i < 30; i++) st += `<circle class="star" style="animation-delay:${rnd(0, 3).toFixed(1)}s" cx="${rnd(0, 800) | 0}" cy="${rnd(0, 150) | 0}" r="${rnd(.6, 1.7).toFixed(1)}" fill="#fff"/>`;
+    while (x < 800) { const bw = rnd(30, 62) | 0, bh = rnd(70, 170) | 0; b += `<rect x="${x}" y="${320 - bh}" width="${bw - 3}" height="${bh}" fill="#0b132b"/>`;
+      for (let k = 0; k < bh / 22; k++) if (Math.random() > .4) w += `<rect class="win" style="animation-delay:${rnd(0, 4).toFixed(1)}s" x="${x + 6}" y="${320 - bh + 8 + k * 20}" width="6" height="8" fill="#ffd166"/>`; x += bw; }
+    return svg(`<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070f"/><stop offset="1" stop-color="#3a506b"/></linearGradient></defs><rect width="800" height="320" fill="url(#c)"/>${st}
+    <circle cx="680" cy="64" r="24" fill="#f1faee"/><circle cx="691" cy="58" r="21" fill="#0a0f1e"/>
+    <g transform="translate(150 320)"><path class="bm" d="M0 0L-70 -330H70Z" fill="#fff" opacity=".07"/></g><g transform="translate(620 320)"><path class="bm bm2" d="M0 0L-70 -330H70Z" fill="#fff" opacity=".07"/></g>
+    ${b}<path d="M388 320L396 100 400 42 404 100 412 320Z" fill="#05080f"/><circle class="bc" cx="400" cy="38" r="4" fill="#ef233c"/>${w}`); },
+  pass: () => svg(`<rect width="800" height="320" fill="#1d3557"/><g stroke="#fff" stroke-opacity=".07">${Array.from({ length: 12 }, (_, i) => `<path d="M${i * 70} 0V320"/>`).join("")}</g>
+    <g transform="translate(160 140) rotate(-12)"><g class="st" style="animation-delay:.3s"><circle r="70" fill="none" stroke="#ef476f" stroke-width="4"/><circle r="58" fill="none" stroke="#ef476f" stroke-width="1.5"/><text text-anchor="middle" y="-4" font-size="22" font-weight="800" fill="#ef476f">ВЫЛЕТ</text><text text-anchor="middle" y="22" font-size="14" fill="#ef476f">RPM-01</text></g></g>
+    <g transform="translate(410 175) rotate(5)"><g class="st" style="animation-delay:1.1s"><rect x="-100" y="-40" width="200" height="80" rx="6" fill="none" stroke="#ffd166" stroke-width="4"/><text text-anchor="middle" y="9" font-size="26" font-weight="800" fill="#ffd166">RPM TOUR</text></g></g>
+    <g transform="translate(650 130) rotate(-6)"><g class="st" style="animation-delay:1.9s"><circle r="56" fill="none" stroke="#06d6a0" stroke-width="4"/><text text-anchor="middle" y="9" font-size="24" font-weight="800" fill="#06d6a0">ВИЗА ОК</text></g></g>`),
+  radar: () => svg(`<defs><radialGradient id="rg"><stop offset="0" stop-color="#e11d2e" stop-opacity=".6"/><stop offset="1" stop-color="#e11d2e" stop-opacity="0"/></radialGradient></defs><rect width="800" height="320" fill="#050505"/>
+    <g transform="translate(600 150)" fill="none" stroke="#e11d2e" stroke-opacity=".4"><circle r="40"/><circle r="80"/><circle r="120"/><path d="M-130 0H130M0 -130V130"/><g class="sw"><path d="M0 0L0 -120A120 120 0 0 1 85 -85Z" fill="url(#rg)" stroke="none"/></g>
+    <circle class="bp" cx="40" cy="-50" r="5" fill="#e11d2e" stroke="none"/><circle class="bp" style="animation-delay:1s" cx="-70" cy="30" r="5" fill="#e11d2e" stroke="none"/><circle class="bp" style="animation-delay:2s" cx="20" cy="80" r="5" fill="#e11d2e" stroke="none"/></g>
+    <g font-family="JetBrains Mono,monospace" font-size="14" fill="#e11d2e">${["&gt; поиск узла...", "&gt; узел найден: 127.0.0.1", "&gt; рукопожатие TLS", "&gt; доступ разрешён"].map((t, i) => `<text class="ln" style="animation-delay:${.3 + i * .8}s" x="30" y="${70 + i * 28}">${t}</text>`).join("")}</g>`),
+  hex: () => { let c = ""; for (let i = 0; i < 15; i++) { let t = ""; for (let k = 0; k < 26; k++) t += `<tspan x="${i * 54 + 10}" dy="16">${(Math.random() * 255 | 0).toString(16).padStart(2, "0")}</tspan>`; c += `<text class="col" style="animation-delay:-${rnd(0, 4).toFixed(1)}s" y="0" font-size="13" fill="#e11d2e" opacity="${rnd(.3, .8).toFixed(1)}" font-family="JetBrains Mono,monospace">${t}</text>`; }
+    return svg(`<rect width="800" height="320" fill="#050505"/>${c}<rect class="scn" width="800" height="3" fill="#e11d2e" opacity=".7"/>`); },
+  load: () => svg(`<rect width="800" height="320" fill="#050505"/><g font-family="JetBrains Mono,monospace" font-size="15" fill="#22c55e">${["&gt; шифрование AES-256 ........ ok", "&gt; загрузка каталога", "&gt; 4 раздела · 22 позиции"].map((t, i) => `<text class="ln" style="animation-delay:${.2 + i * .9}s" x="40" y="${80 + i * 30}">${t}</text>`).join("")}</g>
+    <rect x="40" y="190" width="420" height="14" fill="none" stroke="#22c55e"/><rect class="pg2" x="42" y="192" width="416" height="10" fill="#22c55e"/><rect class="cur2" x="40" y="236" width="10" height="18" fill="#22c55e"/>`),
+  warn: () => svg(`<rect width="800" height="320" fill="#050505"/><g transform="translate(400 150)"><path class="gl1" d="M0 -80L80 60H-80Z" fill="none" stroke="#0ff" stroke-width="3" transform="translate(-4 0)"/><path class="gl1" d="M0 -80L80 60H-80Z" fill="none" stroke="#f0f" stroke-width="3" transform="translate(4 0)"/><g class="wp"><path d="M0 -80L80 60H-80Z" fill="none" stroke="#e11d2e" stroke-width="5"/><rect x="-5" y="-35" width="10" height="55" fill="#e11d2e"/><rect x="-5" y="32" width="10" height="10" fill="#e11d2e"/></g></g><rect class="scn" width="800" height="3" fill="#e11d2e" opacity=".7"/>`)
+};
+function reel(id, S) {
+  const el = $(id), sc = el.querySelector(".scene"), cap = el.querySelector(".cap"), bar = el.querySelector(".bar"), pb = el.querySelector("button");
+  let i = -1, t;
+  function go() {
+    i = (i + 1) % S.length; const s = S[i];
+    sc.style.animation = "none"; void sc.offsetWidth; sc.style.animation = "";
+    sc.innerHTML = SC[s.f](); cap.innerHTML = `<b>${s.t}</b><small>${s.s}</small>`; bar.innerHTML = "<i></i>";
+  }
+  const run = () => { go(); t = setInterval(go, 4200); };
+  pb.onclick = () => { const p = el.classList.toggle("pz"); pb.textContent = p ? "▶" : "⏸"; clearInterval(t); if (!p) run(); };
+  run();
+}
+reel("#reelL", [
+  { f: "dawn", t: "Строим маршруты", s: "Выбирайте направление: West · South · North" },
+  { f: "sea", t: "Море. Закат. Тишина", s: "Направления: West · South · North" },
+  { f: "city", t: "Ночные рейсы", s: "Работаем круглосуточно" },
+  { f: "pass", t: "Ваш маршрут ждёт штампов", s: "Оставь заявку — директор свяжется с вами" }
+]);
+reel("#reelS", [
+  { f: "radar", t: "&gt; Доступ разрешён", s: "Канал зашифрован · AES-256" },
+  { f: "hex", t: "&gt; Каталог загружен", s: "Оружие · Патроны · Дополнительно · Обвесы" },
+  { f: "load", t: "&gt; Заказ через корзину", s: "Оформление — и заявка уходит в Discord" },
+  { f: "warn", t: "&gt; Торг по патронам невозможен", s: "Цены фиксированы" }
+]);
+
+/* ===== Функции сайта: подсветка меню, «наверх», копирование номера ===== */
+const secs = [...document.querySelectorAll("#legal section[id]")], links = [...document.querySelectorAll("nav a")];
+addEventListener("scroll", () => {
+  const y = scrollY + 120; let cur = "";
+  secs.forEach(s => { if (s.offsetTop <= y) cur = s.id; });
+  links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+  $("#up").classList.toggle("show", scrollY > 600);
+}, { passive: true });
+$("#up").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+$("#copyPh").onclick = async () => { try { await navigator.clipboard.writeText("89536330"); toast("✔ Номер скопирован"); } catch (e) { toast("89536330"); } };
+
+/* ===== Магазин: корзина и история заказов ===== */
+$("#cartClr").onclick = () => { cart = {}; store.set("cart", "{}"); renderCart(); };
+$("#cartCp").onclick = async () => {
+  const t = Object.entries(cart).map(([id, q]) => `${byId(id).name} × ${q} — ${fmt(byId(id).price * q)}`).join("\n") + `\nИтого: ${fmt(total())}`;
+  try { await navigator.clipboard.writeText(t); toast("✔ Список скопирован"); } catch (e) { prompt("Скопируйте:", t); } };
+const hget = () => { try { return JSON.parse(store.get("hist", "[]")) || []; } catch (e) { return []; } };
+function pushHist(t) { const h = hget(); h.unshift({ d: new Date().toLocaleString("ru-RU"), t }); store.set("hist", JSON.stringify(h.slice(0, 20))); }
+$("#hist").onclick = () => { const h = hget();
+  $("#histList").innerHTML = h.length ? h.map(o => `<div class="note"><small>${o.d}</small><pre style="white-space:pre-wrap;margin:6px 0 0">${o.t.replace(/</g, "&lt;")}</pre></div>`).join("") : "<p>Заказов пока нет</p>"; open("#histModal"); };
+$("#histClear").onclick = () => { store.set("hist", "[]"); $("#histList").innerHTML = "<p>Пусто</p>"; };
+
+/* ===== Турагентство: конструктор, часы, отзывы ===== */
+const B = { st: [], tr: "Автобус" };
+function bOut() { const n = $("#bN").value; $("#bNv").textContent = n;
+  $("#bOut").textContent = B.st.length ? `Маршрут: ${B.st.join(" → ")}\nГруппа: ${n} чел.\nТранспорт: ${B.tr}\nГид: ${$("#bGuide").checked ? "да" : "нет"}` : "Выберите хотя бы один штат"; }
+$("#bSt").onclick = e => { const s = e.target.dataset.s; if (!s) return; const i = B.st.indexOf(s); i < 0 ? B.st.push(s) : B.st.splice(i, 1); e.target.classList.toggle("on", i < 0); bOut(); };
+$("#bTr").onclick = e => { if (!e.target.dataset.t) return; B.tr = e.target.dataset.t; [...$("#bTr").children].forEach(b => b.classList.toggle("on", b === e.target)); bOut(); };
+$("#bN").oninput = bOut; $("#bGuide").onchange = bOut; bOut();
+$("#bCopy").onclick = async () => { if (!B.st.length) return toast("Выберите штат"); const t = $("#bOut").textContent;
+  try { await navigator.clipboard.writeText(t); toast("✔ Заявка скопирована"); } catch (e) { prompt("Скопируйте:", t); } };
+const tick = () => { $("#now").textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); };
+tick(); setInterval(tick, 1000);
+function revCard(r) { const b = document.createElement("blockquote"); b.className = "card"; b.style.margin = 0;
+  const p = document.createElement("p"); p.textContent = "«" + r.t + "»"; const n = document.createElement("b"); n.textContent = r.n;
+  const s = document.createElement("small"); s.textContent = "Новый отзыв"; b.append(p, n, document.createElement("br"), s); return b; }
+let revs = []; try { revs = JSON.parse(store.get("revs", "[]")) || []; } catch (e) {}
+revs.forEach(r => $("#revGrid").append(revCard(r)));
+$("#rvForm").onsubmit = e => { e.preventDefault(); const f = e.target; let ok = true;
+  [f.n, f.t].forEach(i => { const bad = !i.value.trim(); i.classList.toggle("err", bad); if (bad) ok = false; }); if (!ok) return;
+  const r = { n: f.n.value.trim().slice(0, 40), t: f.t.value.trim().slice(0, 300) };
+  revs.push(r); store.set("revs", JSON.stringify(revs)); $("#revGrid").append(revCard(r)); f.reset(); toast("✔ Отзыв добавлен"); };
+
+</script>
+</body>
+</html>
